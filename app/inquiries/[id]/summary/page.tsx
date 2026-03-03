@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SIZES } from "@/lib/supabase/types";
+import PrintButton from "./PrintButton";
 
 export default async function SummaryPage({
   params,
@@ -69,12 +70,7 @@ export default async function SummaryPage({
               {inquiry.hospital_name} — Resumen de tallas
             </h1>
           </div>
-          <button
-            onClick={() => window.print()}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-          >
-            Imprimir
-          </button>
+          <PrintButton />
         </div>
       </header>
 

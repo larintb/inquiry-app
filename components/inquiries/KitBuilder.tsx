@@ -18,7 +18,14 @@ type Props = {
 };
 
 export default function KitBuilder({ products, value, onChange }: Props) {
+  const [skuSearch, setSkuSearch] = useState("");
   const [selectedProductId, setSelectedProductId] = useState("");
+
+  const filteredProducts = skuSearch.trim()
+    ? products.filter((p) =>
+        p.sku_base.toLowerCase().includes(skuSearch.trim().toLowerCase())
+      )
+    : products;
 
   const selectedProduct = products.find((p) => p.id === selectedProductId);
 
@@ -41,6 +48,7 @@ export default function KitBuilder({ products, value, onChange }: Props) {
       },
     ]);
     setSelectedProductId("");
+    setSkuSearch("");
   }
 
   function removeItem(index: number) {
@@ -102,19 +110,35 @@ export default function KitBuilder({ products, value, onChange }: Props) {
       {/* Add item */}
       <div className="rounded-lg border border-dashed border-gray-300 p-4 space-y-3">
         <p className="text-sm font-medium text-gray-600">Agregar prenda al kit</p>
-        <div className="flex gap-3">
-          <select
-            value={selectedProductId}
-            onChange={(e) => setSelectedProductId(e.target.value)}
-            className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-          >
-            <option value="">Seleccionar producto…</option>
-            {products.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+        <div className="flex flex-col gap-2">
+          <input
+            type="text"
+            placeholder="Buscar por SKU…"
+            value={skuSearch}
+            onChange={(e) => {
+              setSkuSearch(e.target.value);
+              setSelectedProductId("");
+            }}
+            className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+          />
+          {skuSearch.trim() && (
+            <select
+              value={selectedProductId}
+              onChange={(e) => setSelectedProductId(e.target.value)}
+              className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              size={Math.min(filteredProducts.length + 1, 5)}
+            >
+              <option value="">— elegir producto —</option>
+              {filteredProducts.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.sku_base} — {p.name}
+                </option>
+              ))}
+            </select>
+          )}
+          {skuSearch.trim() && filteredProducts.length === 0 && (
+            <p className="text-xs text-gray-400">Sin resultados para "{skuSearch}"</p>
+          )}
         </div>
 
         {selectedProduct && (
